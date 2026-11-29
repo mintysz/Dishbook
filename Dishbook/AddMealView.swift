@@ -1,9 +1,3 @@
-//
-//  AddMealView.swift
-//  Dishbook
-//
-//  Created by minty on 26/11/2026.
-//
 import SwiftUI
 import SwiftData
 
@@ -17,6 +11,8 @@ struct AddMealView: View {
     @State private var emoji: String = "🍽️"
     @State private var newIngredient: String = ""
     @State private var showEmojiPicker = false
+    @State private var tags: [String] = []
+    @State private var newTag: String = ""
     let meal: Meal?
     
     init(meal: Meal? = nil) {
@@ -25,6 +21,7 @@ struct AddMealView: View {
         _notes = State(initialValue: meal?.notes ?? "")
         _ingredients = State(initialValue: meal?.ingredients ?? [])
         _emoji = State(initialValue: meal?.emoji ?? "🍽️")
+        _tags = State(initialValue: meal?.tags ?? [])
     }
     
     var body: some View {
@@ -60,7 +57,27 @@ struct AddMealView: View {
                             }
                         }
                     }
-                    
+                    Section("Tags")
+                    {
+                        ForEach(tags, id: \.self) {
+                            item in
+                            Text(item)
+                        }
+                        .onDelete { offsets in
+                            tags.remove(atOffsets: offsets)
+                        }
+                        HStack {
+                            TextField("Add a tag", text: $newTag)
+                            Button {
+                                if !newTag.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !tags.contains(newTag.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                                    tags.append(newTag.trimmingCharacters(in: .whitespacesAndNewlines))
+                                    newTag = ""
+                                }
+                            } label: {
+                                Image(systemName: "plus.circle")
+                            }
+                        }
+                    }
                     Section("Notes") {
                         TextField("Add some notes", text: $notes)
                     }
@@ -99,13 +116,15 @@ struct AddMealView: View {
             meal.notes = notes
             meal.ingredients = ingredients
             meal.emoji = emoji
+            meal.tags = tags
         } else {
             let newMeal = Meal(
                 name: name,
                 notes: notes,
                 ingredients: ingredients,
                 dateCreated: Date(),
-                emoji: emoji
+                emoji: emoji,
+                tags: tags
             )
             modelContext.insert(newMeal)
         }

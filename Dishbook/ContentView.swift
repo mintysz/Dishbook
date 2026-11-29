@@ -1,10 +1,3 @@
-//
-//  ContentView.swift
-//  Dishbook
-//
-//  Created by minty on 26/11/2026.
-//
-
 import SwiftUI
 import SwiftData
 
