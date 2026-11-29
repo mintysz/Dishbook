@@ -15,6 +15,7 @@ struct ContentView: View {
                     Label("Wheel", systemImage: "rays")
                 }
         }
+        .tint(AppColors.darkPink)
     }
 }
 
